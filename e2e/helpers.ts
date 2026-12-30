@@ -38,7 +38,7 @@ export async function as(browser: Browser, who: 'fred' | 'azaiah', viewport = { 
 export async function noOverflow(page: Page) {
   const r = await page.evaluate(() => ({
     sw: document.documentElement.scrollWidth, w: window.innerWidth,
-    wide: [...document.querySelectorAll('#root *')].filter((e) => { const b = e.getBoundingClientRect(); return b.width > 0 && b.right > window.innerWidth + 1 && getComputedStyle(e).position !== 'fixed' && !e.closest('.tabs, .shelf, .scrim, .sr, .stat-table'); }).slice(0, 6).map((e) => `${e.tagName}.${(e as HTMLElement).className}`),
+    wide: [...document.querySelectorAll('#root *')].filter((e) => { const b = e.getBoundingClientRect(); return b.width > 0 && b.right > window.innerWidth + 1 && getComputedStyle(e).position !== 'fixed' && !e.closest('.tabs, .shelf, .scrim, .sr'); }).slice(0, 6).map((e) => `${e.tagName}.${(e as HTMLElement).className}`),
   }));
   expect(r.sw, `horizontal overflow: ${r.wide.join(', ')}`).toBeLessThanOrEqual(r.w);
   expect(r.wide, 'elements past the right edge').toEqual([]);
