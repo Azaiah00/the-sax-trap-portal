@@ -46,7 +46,7 @@ export default function Comments({ type, id, getTime, onSeek }: { type: Comment[
       {!list.length && <p className="muted small">No comments yet.</p>}
       <div className="composer">
         <label className="grow"><span className="sr">Write a comment</span>
-          <textarea className="textarea" style={{ minHeight: 44 }} rows={1} value={body} placeholder={onSeek ? 'Write a comment. Start with 0:42 to pin it to that second.' : 'Write a comment'} onChange={(e) => setBody(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) send(); }} data-testid="comment-input" />
+          <textarea className="textarea" style={{ minHeight: 44 }} rows={1} value={body} placeholder={onSeek ? 'Comment. Start with 0:42 to pin it.' : 'Write a comment'} onChange={(e) => setBody(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) send(); }} data-testid="comment-input" />
         </label>
         {getTime && (
           <button className={cls('icon-btn', stamp != null && 'on')} onClick={() => setStamp(stamp == null ? Math.floor(getTime()) : null)} aria-pressed={stamp != null} aria-label={stamp == null ? 'Pin this comment to the current second of the player' : `Pinned at ${fmtDur(stamp)}. Remove the pin`} title="Pin to the current second" data-testid="stamp-toggle"><Clock /></button>

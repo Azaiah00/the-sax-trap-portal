@@ -47,7 +47,7 @@ hr.sep { border: 0; border-top: 1px solid var(--line); margin: 4px 0; width: 100
 
 :focus { outline: none; }
 :focus-visible { outline: 2px solid var(--red-hot); outline-offset: 2px; border-radius: 6px; }
-.sr { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.sr { position: absolute !important; width: 1px; height: 1px; margin: -1px; padding: 0; border: 0; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; }
 
 /* ---------- type ---------- */
 .display { font-family: var(--display); font-weight: 400; text-transform: uppercase; letter-spacing: .045em; line-height: 1.05; }
@@ -68,7 +68,7 @@ hr.sep { border: 0; border-top: 1px solid var(--line); margin: 4px 0; width: 100
 .row.top { align-items: flex-start; }
 .between { justify-content: space-between; }
 .stack { display: grid; gap: 12px; min-width: 0; align-content: start; }
-.stack.lg { gap: 22px; }
+.stack.lg { gap: 32px; }
 .stack.sm { gap: 6px; }
 .grow { flex: 1 1 0; min-width: 0; }
 .center { display: grid; place-items: center; }
@@ -427,7 +427,9 @@ input[type='date']::-webkit-calendar-picker-indicator, input[type='datetime-loca
 .shelf.wide { grid-auto-columns: minmax(250px, 300px); }
 .shelf.tall { grid-auto-columns: minmax(150px, 172px); }
 .post-card { display: grid; gap: 10px; padding: 10px; align-content: start; }
-.stat-table { width: 100%; border-collapse: collapse; }
+.stat-table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+.stat-table th:first-child { width: 34%; }
+
 .stat-table th, .stat-table td { padding: 9px 8px; text-align: right; border-top: 1px solid var(--line); font-size: 14px; }
 .stat-table th:first-child, .stat-table td:first-child { text-align: left; }
 .stat-table thead th { border-top: 0; font: 600 11px/1.2 var(--mono); text-transform: uppercase; letter-spacing: .1em; color: var(--smoke); }
@@ -556,3 +558,29 @@ button.stamp:hover { background: var(--red); color: #090909; }
 /* sortable link rows sit in their own wrappers */
 .card > div + div > .link-row { border-top: 1px solid var(--line); }
 @media (max-width: 560px) { .beat-row { flex-wrap: wrap; } .beat-hero .cover.lg { width: 112px; } }
+
+/* phone polish */
+@media (max-width: 899px) {
+  .search-btn { flex: none; width: 44px; height: 44px; padding: 0; justify-content: center; color: var(--bone); }
+  .search-btn span { display: none; }
+  .search-btn svg { width: 19px; height: 19px; }
+}
+@media (max-width: 560px) {
+  .stat-table th, .stat-table td { padding: 9px 4px; }
+  .stat-table thead th { font-size: 9.5px; letter-spacing: .03em; }
+  .stat-table th:first-child { width: 36%; }
+}
+.counter { align-content: space-between; }
+.counter .label { line-height: 1.3; }
+
+/* the page intro always gets the full line on small screens; actions sit under it */
+@media (max-width: 899px) {
+  .page-head { align-items: flex-start; }
+  .page-head > :first-child { flex: 1 1 100%; min-width: 0; }
+  .page-head .actions { width: 100%; }
+}
+
+@media (max-width: 560px) {
+  .beat-row > .grow { flex: 1 1 calc(100% - 96px); }
+  .beat-row .beat-title { white-space: normal; overflow-wrap: anywhere; }
+}

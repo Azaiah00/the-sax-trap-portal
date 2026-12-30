@@ -55,8 +55,9 @@ function QueueCard({ beat }: { beat: Beat }) {
 export default function Queue() {
   const st = useAppState();
   useSeen('queue');
-  const [tab, setTab] = useState<'0' | '1' | '2'>('0');
   const q = queueBuckets(st);
+  // on a phone the columns are tabs: open on the first one that has something in it
+  const [tab, setTab] = useState<'0' | '1' | '2'>(() => (q.waiting.length ? '0' : q.progress.length ? '1' : q.changes.length ? '2' : '0'));
   const cols = [
     { title: 'Waiting', list: q.waiting, empty: 'No beats are waiting for visuals.' },
     { title: 'In progress', list: q.progress, empty: 'Claim a beat and it moves here.' },

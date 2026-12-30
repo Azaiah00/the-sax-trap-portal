@@ -61,7 +61,7 @@ export function BeatRow({ beat, since = Infinity, extra }: { beat: Beat; since?:
         <div className="meta"><BeatMeta beat={beat} /><Tags items={beat.moods.slice(0, 3)} /><span className="tiny muted">{ago(beat.created_at)}</span></div>
       </div>
       {extra}
-      {beat.claimed_by && beat.status !== 'posted' && <Avatar who={beat.claimed_by} me={beat.claimed_by === st.me} small />}
+      {beat.claimed_by && (beat.status === 'uploaded' || beat.status === 'in_visuals') && <Avatar who={beat.claimed_by} me={beat.claimed_by === st.me} small />}
       <StatusPill beat={beat} />
     </RouterLink>
   );

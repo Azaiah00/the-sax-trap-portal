@@ -154,7 +154,7 @@ export default function BeatPage() {
         <div className="beat-hero">
           <Cover file={beat.cover_file_id ? idx.files.get(beat.cover_file_id) : null} size="lg" title={beat.title} />
           <div className="grow stack sm">
-            <div className="row wrap"><StatusPill beat={beat} large />{beat.claimed_by && <span className="row" style={{ gap: 6 }}><Avatar who={beat.claimed_by} me={beat.claimed_by === st.me} small /><span className="small muted">{beat.claimed_by === st.me ? 'You have it' : `${NAMES[beat.claimed_by]} has it`}</span></span>}</div>
+            <div className="row wrap"><StatusPill beat={beat} large />{beat.claimed_by && (beat.status === 'uploaded' || beat.status === 'in_visuals') && <span className="row" style={{ gap: 6 }}><Avatar who={beat.claimed_by} me={beat.claimed_by === st.me} small /><span className="small muted">{beat.claimed_by === st.me ? 'You have it' : `${NAMES[beat.claimed_by]} has it`}</span></span>}</div>
             <h1 className="display outline" data-testid="beat-title">{beat.title}</h1>
             <Neon />
             <div className="row wrap" style={{ gap: 14 }}><BeatMeta beat={beat} /><Tags items={[...beat.moods, ...beat.genres]} /><span className="tiny muted">Added by {NAMES[beat.created_by]}, {ago(beat.created_at)}</span></div>

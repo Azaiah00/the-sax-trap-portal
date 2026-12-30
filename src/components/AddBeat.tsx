@@ -26,6 +26,8 @@ export default function AddBeat({ initial }: { initial: File[] }) {
   const [drafts, setDrafts] = useState<Draft[]>([]);
   const [open, setOpen] = useState(0);
   const started = useRef(false);
+  // tempo estimates still running, so Save can wait for them instead of losing the number
+  const pending = useRef(new Map<string, Promise<number | null>>());
   const patch = (id: string, p: Partial<Draft>) => setDrafts((ds) => ds.map((d) => (d.id === id ? { ...d, ...p } : d)));
 
   const add = (files: File[]) => {
@@ -35,7 +37,9 @@ export default function AddBeat({ initial }: { initial: File[] }) {
       const id = uuid(); const title = titleFromFile(file.name);
       setDrafts((ds) => [...ds, { id, file: file.name, size: file.size, title, bpm: '', musical_key: '', genres: [], moods: [], vibe: '', release_id: '', estimating: true, estimated: null, touchedBpm: false, extras: [] }]);
       act('beat.create', { id, title }).then((ok) => { if (ok) enqueueUpload(file, { owner_type: 'beat', owner_id: id, slot: 'beat_audio' }); });
-      estimateBpm(file).then((bpm) => setDrafts((ds) => ds.map((d) => (d.id !== id ? d : { ...d, estimating: false, estimated: bpm, bpm: !d.touchedBpm && !d.bpm && bpm ? String(bpm) : d.bpm }))));
+      const est = estimateBpm(file);
+      pending.current.set(id, est);
+      est.then((bpm) => setDrafts((ds) => ds.map((d) => (d.id !== id ? d : { ...d, estimating: false, estimated: bpm, bpm: !d.touchedBpm && !d.bpm && bpm ? String(bpm) : d.bpm }))));
     }
   };
   useEffect(() => { if (!started.current && initial.length) { started.current = true; add(initial); } }, []); // eslint-disable-line
@@ -50,7 +54,10 @@ export default function AddBeat({ initial }: { initial: File[] }) {
     const list = drafts;
     closeAddBeat();
     for (const d of list) {
-      await act('beat.update', { id: d.id, patch: { title: d.title.trim() || titleFromFile(d.file), bpm: d.bpm ? Number(d.bpm) : null, musical_key: d.musical_key || null, genres: d.genres, moods: d.moods, vibe: d.vibe } });
+      // saved before the tempo estimate came back: use it unless the BPM box was touched
+      let bpm: number | null = d.bpm ? Number(d.bpm) : null;
+      if (bpm == null && !d.touchedBpm && d.estimating) bpm = await Promise.race([pending.current.get(d.id) ?? null, new Promise<null>((r) => setTimeout(() => r(null), 8000))]);
+      await act('beat.update', { id: d.id, patch: { title: d.title.trim() || titleFromFile(d.file), bpm, musical_key: d.musical_key || null, genres: d.genres, moods: d.moods, vibe: d.vibe } });
       if (d.release_id) await act('release.beats', { id: d.release_id, beatIds: [...st.beats.filter((b) => b.release_id === d.release_id).sort((a, b) => a.release_sort - b.release_sort).map((b) => b.id), d.id] });
     }
     if (list.length === 1) nav(`/beats/${list[0].id}`); else if (list.length) { toast(`${list.length} beats added`, 'success'); nav('/beats'); }
