@@ -9,9 +9,10 @@
     "local": "vite build && tsx server/local.ts",
     "serve": "tsx server/local.ts",
     "test": "vitest run",
-    "e2e": "playwright test",
+    "e2e": "vite build && node scripts/make-fixtures.mjs && playwright test",
     "typecheck": "tsc -p tsconfig.json --noEmit",
-    "icons": "node scripts/make-icons.mjs"
+    "icons": "python scripts/make-assets.py",
+    "fixtures": "node scripts/make-fixtures.mjs"
   },
   "engines": {
     "node": ">=20"

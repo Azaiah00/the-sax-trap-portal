@@ -70,6 +70,9 @@ async function linkFields(a: any, creating: boolean) {
   return out;
 }
 
+/** The name people know a platform by, for the activity log. */
+const platName = async (q: Q, id: string) => (await getPlatforms(q)).find((x) => x.id === id)?.label || id;
+
 export async function applyOp(ctx: OpCtx, op: Op): Promise<unknown> {
   const { q, by } = ctx;
   const a = op.args || {};
@@ -141,7 +144,7 @@ export async function applyOp(ctx: OpCtx, op: Op): Promise<unknown> {
       await updatePost(q, p.id, patch);
       await pipe.onPostsChanged(q, p.beat_id, by);
       const what = 'scheduled_for' in (a.patch || {}) ? (when ? 'scheduled' : 'unscheduled') : patch.status === 'skipped' ? 'skipped' : 'updated';
-      await logActivity(q, by, 'update', 'post', `${what} the ${p.platform} post`, 'post', p.id, { beat_id: p.beat_id, scheduled_for: when });
+      await logActivity(q, by, 'update', 'post', `${what} the ${await platName(q, p.platform)} post for ${(await getBeat(q, p.beat_id)).title}`, 'post', p.id, { beat_id: p.beat_id, scheduled_for: when });
       return null;
     }
     case 'post.posted': {
@@ -150,7 +153,7 @@ export async function applyOp(ctx: OpCtx, op: Op): Promise<unknown> {
       if (str(a.url).trim()) { const u = normalizeUrl(str(a.url, 2100)); if (!u.ok || u.url.startsWith('mailto:')) throw new HttpError(400, u.ok ? 'Paste the link to the live post.' : u.error); url = u.url; }
       await updatePost(q, p.id, { status: 'posted', posted_url: url, posted_at: Date.now(), posted_by: by });
       const b = await getBeat(q, p.beat_id);
-      await logActivity(q, by, 'post', 'post', `posted ${b.title} on ${p.platform}`, 'post', p.id, { beat_id: p.beat_id, url });
+      await logActivity(q, by, 'post', 'post', `posted ${b.title} on ${await platName(q, p.platform)}`, 'post', p.id, { beat_id: p.beat_id, url });
       await pipe.onPostsChanged(q, p.beat_id, by);
       return null;
     }
@@ -158,7 +161,7 @@ export async function applyOp(ctx: OpCtx, op: Op): Promise<unknown> {
       const p = await getPost(q, uuid(a.id));
       await updatePost(q, p.id, { status: postStatusFor('planned', p.scheduled_for), posted_url: null, posted_at: null, posted_by: null });
       await pipe.onPostsChanged(q, p.beat_id, by);
-      await logActivity(q, by, 'update', 'post', `marked the ${p.platform} post as not posted`, 'post', p.id, { beat_id: p.beat_id });
+      await logActivity(q, by, 'update', 'post', `marked the ${await platName(q, p.platform)} post as not posted`, 'post', p.id, { beat_id: p.beat_id });
       return null;
     }
 

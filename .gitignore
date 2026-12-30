@@ -19,3 +19,4 @@ e2e/screenshots
 brand/_source
 .DS_Store
 Thumbs.db
+e2e/fixtures
