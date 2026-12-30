@@ -1,0 +1,21 @@
+We are building The Sax Trap Portal in this folder. It is a private two-person workspace for our beat label: Fred uploads beats and all the label links, I (Azaiah) grab the beats, make the visuals and put them back, and the portal tracks the work and keeps everything ready to post on every social.
+
+Everything you need is already here. Read these fully, in this order, before you write any code:
+
+1. CLAUDE_CODE_PROMPT.md  (the full build prompt, follow it exactly)
+2. docs/PRODUCT-SPEC.md
+3. docs/DESIGN-DIRECTION.md, and open every image in brand/
+4. docs/SUPABASE-SETUP.md and supabase/migrations/0001_saxtrap_init.sql
+5. .env.example
+6. Our reference build at C:\Users\azaia\OneDrive\candy-shop-portal (run git pull there first). Copy its architecture, auth, thumbnails, PWA setup and test approach. Do not copy its Cloudflare R2 code: this portal uses Supabase only, for the database and for file storage.
+
+Rules that matter most:
+- Supabase is our only backend. It is a shared project that holds live client data. All database work connects as the saxtrap_app Postgres role through DATABASE_URL, and never writes SQL outside the saxtrap schema. Files go in the private saxtrap-portal Storage bucket. supabase-js is allowed for Storage on that one bucket only, on the server only.
+- Never ask me to paste a password, key or PIN into this chat, and never print one. I add secrets to .env.local and Netlify myself.
+- Build and test everything in local mode first (PGlite database, local file storage) so nothing waits on me.
+- No emoji anywhere. Custom red scrollbars. Text centred in every button and pill. Use the real logo files, never redraw the logo.
+- Do 100 percent of the work. No placeholders, no fake data, no skipped tests. Check your work at 375, 768, 1280 and 1920 wide and look at the screenshots.
+
+This folder is not a git repo yet. Run git init -b main and add the remote https://github.com/Azaiah00/the-sax-trap-portal.git (the GitHub repo exists and is empty). Push only when the build and every test pass.
+
+Start by reading everything above, then show me a short build plan before you write code.

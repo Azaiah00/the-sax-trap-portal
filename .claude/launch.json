@@ -1,0 +1,6 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    { "name": "portal-local", "runtimeExecutable": "npx", "runtimeArgs": ["tsx", "server/local.ts"], "port": 8787 }
+  ]
+}
