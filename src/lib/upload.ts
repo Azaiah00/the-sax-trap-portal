@@ -76,7 +76,17 @@ const requestTarget = (j: Live) =>
   api<{ file: FileRec; upload: UploadTarget | null }>('/files', { method: 'POST', json: { id: j.id, owner_type: j.owner_type, owner_id: j.owner_id, slot: j.slot, name: j.name, size: j.size, mime: mimeOf(j.file) } });
 
 function fail(j: Live, msg: string) { j.status = 'error'; j.error = msg; emit(); j.done(null); toast(`${j.name}: ${msg}`, 'error'); pump(); }
-function pause(j: Live) { j.status = 'paused'; j.note = 'Waiting for the connection'; emit(); pump(); }
+/**
+ * Paused uploads restart on the browser's "online" event. A request can also fail while the browser still
+ * says it is online (a wifi blip, a server restart): no event follows that, so try again on a timer.
+ */
+const waits = new WeakMap<object, number>();
+function pause(j: Live) {
+  j.status = 'paused'; j.note = 'Waiting for the connection'; emit(); pump();
+  const n = waits.get(j) ?? 0;
+  waits.set(j, n + 1);
+  setTimeout(() => { if (j.status === 'paused' && navigator.onLine) resume(j); }, Math.min(30000, 4000 * 2 ** Math.min(n, 3)));
+}
 
 async function start(j: Live) {
   j.status = 'uploading'; emit();
@@ -97,7 +107,7 @@ async function start(j: Live) {
       if (s === 401 || s === 403) return false; // signature expired: handled in onError with a fresh token
       return !s || s >= 500 || s === 409 || s === 423 || s === 429;
     },
-    onProgress: (sent) => { j.sent = sent; if (j.status !== 'uploading') { j.status = 'uploading'; j.note = undefined; } emit(); },
+    onProgress: (sent) => { if (sent > j.sent) waits.delete(j); j.sent = sent; if (j.status !== 'uploading') { j.status = 'uploading'; j.note = undefined; } emit(); },
     onError: (err) => { onTusError(j, err as tus.DetailedError); },
     onSuccess: () => { finish(j); },
   });
