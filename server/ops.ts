@@ -71,6 +71,7 @@ async function linkFields(a: any, creating: boolean) {
 }
 
 /** The name people know a platform by, for the activity log. */
+const titleOf = async (q: Q, table: 'tasks' | 'releases' | 'ideas', id: string) => (await q.query<{ title: string }>(`select title from saxtrap.${table} where id = $1::text::uuid`, [id]))[0]?.title || 'something';
 const platName = async (q: Q, id: string) => (await getPlatforms(q)).find((x) => x.id === id)?.label || id;
 
 export async function applyOp(ctx: OpCtx, op: Op): Promise<unknown> {
@@ -197,7 +198,7 @@ export async function applyOp(ctx: OpCtx, op: Op): Promise<unknown> {
       const id = uuid(a.id);
       const patch = pick(a.patch, { title: (v) => need(v, 'A title'), notes: (v) => str(v, 4000), assignee: optRole, due_on: optDate, beat_id: optUuid, status: (v) => oneOf(v, TASK_STATUSES.map((s) => s.id), 'status') });
       await updateTask(q, id, patch);
-      await logActivity(q, by, patch.status ? 'status' : 'update', 'tracker', patch.status === 'done' ? 'finished a task' : 'updated a task', 'task', id, patch.status ? { status: patch.status } : {});
+      await logActivity(q, by, patch.status ? 'status' : 'update', 'tracker', patch.status === 'done' ? `finished the task ${await titleOf(q, 'tasks', id)}` : `updated the task ${await titleOf(q, 'tasks', id)}`, 'task', id, patch.status ? { status: patch.status } : {});
       return null;
     }
 
@@ -211,13 +212,13 @@ export async function applyOp(ctx: OpCtx, op: Op): Promise<unknown> {
     case 'release.update': {
       const id = uuid(a.id);
       await updateRelease(q, id, pick(a.patch, { title: (v) => need(v, 'A title'), kind: (v) => oneOf(v, RELEASE_KINDS.map((k) => k.id), 'kind'), status: (v) => oneOf(v, RELEASE_STATUSES.map((k) => k.id), 'status'), release_date: optDate, notes: (v) => str(v, 4000) }));
-      await logActivity(q, by, 'update', 'releases', `updated a release`, 'release', id);
+      await logActivity(q, by, 'update', 'releases', `updated the release ${await titleOf(q, 'releases', id)}`, 'release', id);
       return null;
     }
     case 'release.beats': {
       const id = uuid(a.id);
       await setReleaseBeats(q, id, (Array.isArray(a.beatIds) ? a.beatIds : []).slice(0, 500).map((x: unknown) => uuid(x)));
-      await logActivity(q, by, 'update', 'releases', `changed the beats in a release`, 'release', id);
+      await logActivity(q, by, 'update', 'releases', `changed the beats in ${await titleOf(q, 'releases', id)}`, 'release', id);
       return null;
     }
 
@@ -232,7 +233,7 @@ export async function applyOp(ctx: OpCtx, op: Op): Promise<unknown> {
       const id = uuid(a.id);
       const patch = pick(a.patch, { title: (v) => need(v, 'A title'), body: (v) => str(v, 8000), tags, beat_id: optUuid, status: (v) => oneOf(v, IDEA_STATUSES.map((s) => s.id), 'status') });
       await updateIdea(q, id, patch);
-      await logActivity(q, by, patch.status ? 'status' : 'update', 'ideas', `updated an idea`, 'idea', id);
+      await logActivity(q, by, patch.status ? 'status' : 'update', 'ideas', `updated the idea ${await titleOf(q, 'ideas', id)}`, 'idea', id);
       return null;
     }
 
