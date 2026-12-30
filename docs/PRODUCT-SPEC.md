@@ -4,10 +4,10 @@
 
 | Person | Role id | What they do here |
 |---|---|---|
-| Fred | `fred` | Makes the beats. Uploads beats, fills in beat details, approves visuals, adds and maintains every label link, schedules and posts. |
-| Azaiah | `azaiah` | Makes the visuals (Gedji). Claims beats, downloads them, uploads 16:9 and 9:16 visuals, writes captions, schedules and posts. |
+| Fred | `fred` | Everything. Uploads beats, makes and reviews visuals, keeps the links, writes captions, schedules and posts. |
+| Azaiah | `azaiah` | Everything. Uploads beats, makes and reviews visuals, keeps the links, writes captions, schedules and posts. |
 
-Both can do everything. The roles decide what Home shows first and who gets which automatic task, not what is allowed. Each signs in with his own PIN, so every action is logged under the right name.
+Fred and Azaiah are equal partners and share all of the work. Nothing is tied to a person: either can upload a beat, claim it for visuals, deliver visuals, approve them, add links, schedule and post. Home shows both the same list. A new beat starts unclaimed and belongs to whoever claims it. When visuals are delivered, the review task goes to the other partner, though either may approve. Each signs in with his own PIN, so every action is logged under the right name.
 
 ## Navigation
 
@@ -18,7 +18,7 @@ Sections: Home, Beats, Visuals queue, Ready to post, Calendar, Links, Tracker, R
 ## Home
 
 - Greeting by name and a single line saying what is waiting ("3 beats need visuals", "2 visuals need your review").
-- **Needs you**: for Azaiah, beats in `uploaded` and beats sent back for changes. For Fred, beats in `visuals_ready`, and approved beats with no schedule.
+- **Needs you**: the same list for both. Unclaimed beats in `uploaded`, beats sent back for changes (shown to whoever claimed them first), beats in `visuals_ready` waiting for review, approved beats with no schedule, and posts due today or overdue. Your own items sort first, then open ones.
 - **Ready to post**: two shelves, 16:9 and 9:16, newest first. Each card: thumbnail, beat title, platforms still to post, download, copy caption.
 - **Pipeline**: six counters, one per status, each a link into Beats filtered to that status.
 - **This week**: beats uploaded, visuals delivered, posts published, per person.
@@ -29,14 +29,14 @@ Sections: Home, Beats, Visuals queue, Ready to post, Calendar, Links, Tracker, R
 
 List view with cover, title, BPM, key, moods, status pill, who has it, age. Filters: status, release, mood, genre, "mine". Sort: newest, title, BPM. Grid and list toggle.
 
-### Add a beat (Fred's main action, must be fast on a phone)
+### Add a beat (must be fast on a phone)
 
 1. Pick or drop the audio file. Title is prefilled from the file name (cleaned up), editable.
 2. Optional in the same sheet: BPM, key, genres, moods, vibe note for the visual, release, cover image, tagged version, stems zip.
 3. Upload starts immediately and continues while he fills in the rest. Several beats can be dropped at once; each becomes its own beat.
 4. BPM is suggested by analysing the audio in the browser when the field is empty. It is a suggestion he can accept or change, labelled as an estimate.
 
-File slots on a beat: `beat_audio` (required), `beat_tagged`, `stems`, `cover`, `reference` (anything Fred wants Azaiah to see), `visual_16x9`, `visual_9x16`, `clip` (extra cut-downs), `thumbnail`, `other`.
+File slots on a beat: `beat_audio` (required), `beat_tagged`, `stems`, `cover`, `reference` (anything worth looking at for the visual), `visual_16x9`, `visual_9x16`, `clip` (extra cut-downs), `thumbnail`, `other`.
 
 Accepted: audio (wav, mp3, m4a, flac, aiff), video (mp4, mov, webm), images (jpg, png, webp), archives (zip). Up to 5 GB per file; uploads are chunked and resumable.
 
@@ -44,18 +44,18 @@ Accepted: audio (wav, mp3, m4a, flac, aiff), video (mp4, mov, webm), images (jpg
 
 - Header: cover, title, BPM, key, moods, status pipeline as six steps (click to move), who has it.
 - Player: waveform, play/pause, seek, time. Space bar toggles.
-- **Fred's note** on the vibe.
+- **Vibe note** for whoever makes the visual.
 - **Files** grouped by slot, each with version history, download, replace, delete.
-- **Visuals**: the 16:9 and 9:16 players side by side (stacked on phones), version picker, "Approve" and "Ask for changes" for Fred.
+- **Visuals**: the 16:9 and 9:16 players side by side (stacked on phones), version picker, "Approve" and "Ask for changes" for either partner.
 - **Posts**: one row per platform with file, caption, hashtags, scheduled date, status, live URL. "Copy caption", "Download file", "Mark posted".
 - **Links** for this beat (store page, streaming links once released).
 - **Comments** thread. A comment can carry a timestamp of the audio or video ("0:42 the drop") that seeks the player when tapped.
 - **History**: this beat's activity.
 - "Download everything" as one zip (client-side zip, as in Candy Shop).
 
-## Visuals queue (Azaiah's main screen)
+## Visuals queue
 
-Three columns (tabs on phones): **Waiting** (`uploaded`), **In progress** (`in_visuals`, claimed by me first), **Changes requested**. Each card: cover, title, BPM, key, moods, Fred's vibe note, age, "Claim", "Download beat". Dropping a video on a card uploads it to that beat; the app reads its dimensions and puts it in the 16:9 or 9:16 slot by itself, and asks only if the aspect is neither.
+Three columns (tabs on phones): **Waiting** (`uploaded`), **In progress** (`in_visuals`, claimed by me first), **Changes requested**. Each card: cover, title, BPM, key, moods, the vibe note, age, "Claim", "Download beat". Dropping a video on a card uploads it to that beat; the app reads its dimensions and puts it in the 16:9 or 9:16 slot by itself, and asks only if the aspect is neither.
 
 ## Ready to post
 
@@ -69,7 +69,7 @@ Month and agenda views. Tabs: Upcoming, History. Items are scheduled and posted 
 
 ## Links
 
-The label's link hub. This is where Fred puts every link attached to The Sax Trap.
+The label's link hub. Either partner adds and maintains every link attached to The Sax Trap.
 
 - Categories: Social, Music platforms, Stores, Distribution, Admin, Other.
 - A link: platform (pick from a list with icons, or type your own), label, URL, handle, note, order.
